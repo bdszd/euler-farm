@@ -49,7 +49,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	match key_event.physical_keycode:
 		KEY_E:
-			game_ui.show_message(field.interact_target())
+			if global_position.distance_to(Vector2(270, 290)) < 76.0:
+				game_ui.show_message(field.advance_day())
+				global_position = Vector2(458, 376)
+			else:
+				game_ui.show_message(field.interact_target())
 		KEY_N:
 			game_ui.advance_day_manually()
 		KEY_1:
@@ -62,6 +66,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			field.select_tool("watering_can")
 		KEY_5:
 			field.select_tool("harvest")
+		KEY_6:
+			field.select_tool("scythe")
+		KEY_7:
+			field.select_tool("pickaxe")
+		KEY_8:
+			field.select_tool("axe")
 
 
 func _draw() -> void:
