@@ -244,7 +244,7 @@ func _draw_crop(cell_position: Vector2, state: Dictionary) -> void:
 				# 拔节、抽穗：茎秆逐渐变高，成熟后麦穗转为金黄。
 				var stem_height := 17.0 if stage == 3 else 20.0
 				for offset in [-7.0, 0.0, 7.0]:
-					var stem_x := cell_position.x + 16.0 + offset
+					var stem_x: float = cell_position.x + 16.0 + float(offset)
 					draw_rect(Rect2(stem_x, cell_position.y + 23.0 - stem_height, 2, stem_height), PLANT_GREEN)
 					draw_rect(Rect2(stem_x - 5.0, cell_position.y + 15.0, 5, 3), PLANT_LIGHT)
 					draw_rect(Rect2(stem_x + 2.0, cell_position.y + 11.0, 5, 3), PLANT_GREEN)
