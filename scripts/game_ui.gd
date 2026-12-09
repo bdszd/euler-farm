@@ -10,7 +10,7 @@ const TOOL_DEFINITIONS := [
 	{"id": "harvest", "label": "收获", "key": "5"}
 ]
 
-@onready var field: Node2D = get_node("../Field")
+@onready var field: Variant = get_node("../Field")
 
 var day_elapsed_seconds := 0.0
 var time_speed := 1.0
