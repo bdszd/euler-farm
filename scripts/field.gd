@@ -21,7 +21,17 @@ const TOMATO_REGROWTH_DAYS := 8.0
 
 var tiles: Dictionary = {}
 var target_cell := Vector2i(-1, -1)
+var target_resource := -1
 var selected_tool := "hoe"
+var stamina := 100
+const MAX_STAMINA := 100
+var resources := [
+	{"kind": "weed", "position": Vector2(400, 330), "active": true},
+	{"kind": "stone", "position": Vector2(390, 430), "active": true},
+	{"kind": "branch", "position": Vector2(680, 350), "active": true},
+	{"kind": "weed", "position": Vector2(700, 430), "active": true},
+	{"kind": "stone", "position": Vector2(360, 315), "active": true},
+	{"kind": "branch", "position": Vector2(630, 465), "active": true}
 var season_index := 2
 var day := 1
 var year := 1
@@ -29,7 +39,10 @@ var inventory := {
 	"wheat_seeds": 8,
 	"tomato_seeds": 6,
 	"wheat": 0,
-	"tomato": 0
+	"tomato": 0,
+	"wood": 0,
+	"stone": 0,
+	"fiber": 0
 }
 
 
@@ -61,18 +74,32 @@ func update_target(player_position: Vector2, facing: Vector2) -> void:
 		if player_position.distance_to(cell_center) > TILE_SIZE * 1.75:
 			next_cell = Vector2i(-1, -1)
 
-	if next_cell != target_cell:
+	var next_resource := -1
+	for i in range(resources.size()):
+		if not resources[i]["active"]:
+			continue
+		var resource_position: Vector2 = resources[i]["position"]
+		if player_position.distance_to(resource_position) <= 38.0:
+			next_resource = i
+			break
+
+	if next_resource >= 0:
+		next_cell = Vector2i(-1, -1)
+	if next_cell != target_cell or next_resource != target_resource:
 		target_cell = next_cell
+		target_resource = next_resource
 		queue_redraw()
 
 
 func select_tool(tool_id: String) -> void:
-	if tool_id in ["hoe", "wheat_seeds", "tomato_seeds", "watering_can", "harvest"]:
+	if tool_id in ["hoe", "wheat_seeds", "tomato_seeds", "watering_can", "harvest", "scythe", "pickaxe", "axe"]:
 		selected_tool = tool_id
 		queue_redraw()
 
 
 func interact_target() -> String:
+	if target_resource >= 0:
+		return _interact_resource()
 	if not _is_valid_cell(target_cell):
 		return "先走到农田旁，面向一个地块。"
 
@@ -82,6 +109,8 @@ func interact_target() -> String:
 		"hoe":
 			if state["tilled"]:
 				return "这块土地已经耕作过了。"
+			if not _spend_stamina(3):
+				return "体力不足，今天该休息了。"
 			state["tilled"] = true
 			tiles[target_cell] = state
 			queue_redraw()
@@ -94,6 +123,8 @@ func interact_target() -> String:
 				return "需要选择一块已耕作的空地播种。"
 			if inventory["wheat_seeds"] <= 0:
 				return "小麦种子不足。"
+			if not _spend_stamina(2):
+				return "体力不足，今天该休息了。"
 			state["crop_id"] = "wheat"
 			state["growth_days"] = 0.0
 			inventory["wheat_seeds"] -= 1
@@ -108,6 +139,8 @@ func interact_target() -> String:
 				return "需要选择一块已耕作的空地播种。"
 			if inventory["tomato_seeds"] <= 0:
 				return "番茄种子不足。"
+			if not _spend_stamina(2):
+				return "体力不足，今天该休息了。"
 			state["crop_id"] = "tomato"
 			state["growth_days"] = 0.0
 			inventory["tomato_seeds"] -= 1
@@ -118,6 +151,8 @@ func interact_target() -> String:
 		"watering_can":
 			if not state["tilled"]:
 				return "先把土地耕作好，再浇水。"
+			if not _spend_stamina(2):
+				return "体力不足，今天该休息了。"
 			state["moisture_days"] = 3
 			tiles[target_cell] = state
 			queue_redraw()
@@ -126,6 +161,8 @@ func interact_target() -> String:
 		"harvest":
 			if state["crop_id"] == "" or not state["mature"]:
 				return "这块地还没有成熟的作物。"
+			if not _spend_stamina(2):
+				return "体力不足，今天该休息了。"
 			var harvested_crop: String = state["crop_id"]
 			inventory[harvested_crop] += 1
 			if harvested_crop == "tomato":
@@ -140,6 +177,47 @@ func interact_target() -> String:
 			return "收获完成，获得 1 份" + ("小麦" if harvested_crop == "wheat" else "番茄") + "。"
 
 	return "当前操作无法执行。"
+
+
+func sleep_and_advance_day() -> String:
+	var result := advance_day()
+	stamina = MAX_STAMINA
+	return result + " 体力恢复至满值。"
+
+
+func _spend_stamina(amount: int) -> bool:
+	if stamina < amount:
+		return false
+	stamina -= amount
+	return true
+
+
+func _interact_resource() -> String:
+	var node: Dictionary = resources[target_resource]
+	match node["kind"]:
+		"weed":
+			if selected_tool != "scythe":
+				return "发现杂草。选择镰刀（6）清理。"
+			if not _spend_stamina(4):
+				return "体力不足，今天该休息了。"
+			inventory["fiber"] += 2
+		"stone":
+			if selected_tool != "pickaxe":
+				return "发现石块。选择石镐（7）敲碎。"
+			if not _spend_stamina(7):
+				return "体力不足，今天该休息了。"
+			inventory["stone"] += 2
+		"branch":
+			if selected_tool != "axe":
+				return "发现枯枝。选择斧头（8）处理。"
+			if not _spend_stamina(5):
+				return "体力不足，今天该休息了。"
+			inventory["wood"] += 2
+	node["active"] = false
+	resources[target_resource] = node
+	target_resource = -1
+	queue_redraw()
+	return "采集完成：材料已放入背包。"
 
 
 func advance_day() -> String:
@@ -206,6 +284,9 @@ func _tool_name() -> String:
 		"tomato_seeds": return "番茄种子"
 		"watering_can": return "水壶"
 		"harvest": return "收获"
+		"scythe": return "镰刀"
+		"pickaxe": return "石镐"
+		"axe": return "斧头"
 	return "未知"
 
 
@@ -291,6 +372,23 @@ func _draw_crop(cell_position: Vector2, state: Dictionary) -> void:
 
 
 func _draw() -> void:
+	for node in resources:
+		if not node["active"]:
+			continue
+		var p: Vector2 = node["position"]
+		match node["kind"]:
+			"weed":
+				draw_rect(Rect2(p.x - 7, p.y - 3, 4, 12), PLANT_GREEN)
+				draw_rect(Rect2(p.x - 2, p.y - 8, 5, 13), PLANT_LIGHT)
+				draw_rect(Rect2(p.x + 3, p.y - 4, 4, 11), PLANT_GREEN)
+			"stone":
+				draw_rect(Rect2(p.x - 8, p.y - 5, 16, 11), Color("#85877d"))
+				draw_rect(Rect2(p.x - 4, p.y - 8, 8, 4), Color("#a5a69a"))
+			"branch":
+				draw_line(p + Vector2(-9, 5), p + Vector2(9, -5), Color("#76513e"), 4)
+				draw_line(p, p + Vector2(5, 8), Color("#76513e"), 2)
+		if resources.find(node) == target_resource:
+			draw_rect(Rect2(p.x - 12, p.y - 12, 24, 24), HIGHLIGHT, false, 2)
 	for y in range(ROWS):
 		for x in range(COLUMNS):
 			var cell := Vector2i(x, y)
