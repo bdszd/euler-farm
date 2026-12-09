@@ -157,7 +157,7 @@ func advance_day() -> String:
 		if rain_today and state["tilled"]:
 			state["moisture_days"] = maxi(state["moisture_days"], 3)
 
-		if state["crop_id"] != "" and not state["mature"] and state["moisture_days"] > 0:
+		if state["crop_id"] != "" and not state["mature"]:
 			var growth_rate := 1.0
 			if state["crop_id"] == "wheat":
 				match season_index:
@@ -165,6 +165,11 @@ func advance_day() -> String:
 					3: growth_rate = 0.35
 					0: growth_rate = 1.25
 					_: growth_rate = 0.5
+
+			# 作物在干燥土壤中仍会缓慢生长；水分充足时按正常速度生长。
+			# 这样降雨和浇水有帮助，但不会让作物在干旱日完全停止生长。
+			if state["moisture_days"] <= 0:
+				growth_rate *= 0.75
 			state["growth_days"] += growth_rate
 
 			if state["crop_id"] == "wheat" and state["growth_days"] >= WHEAT_GROWTH_DAYS:
