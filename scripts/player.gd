@@ -6,6 +6,9 @@ const CLOTHES := Color("#7b8f9c")
 const HAIR := Color("#57443c")
 const BOOTS := Color("#493b35")
 
+var facing := Vector2.DOWN
+@onready var field: Node2D = get_node("../Field")
+
 
 func _ready() -> void:
 	z_index = 10
@@ -24,16 +27,26 @@ func _physics_process(_delta: float) -> void:
 	if Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
 		direction.y += 1.0
 
+	if direction != Vector2.ZERO:
+		if absf(direction.x) > absf(direction.y):
+			facing = Vector2.RIGHT if direction.x > 0.0 else Vector2.LEFT
+		else:
+			facing = Vector2.DOWN if direction.y > 0.0 else Vector2.UP
+
 	velocity = direction.normalized() * MOVE_SPEED
 	move_and_slide()
+	field.update_target(global_position, facing)
 
-	# Keep the Euler inside the visible meadow for this first prototype.
-	position.x = clampf(position.x, 20.0, 940.0)
-	position.y = clampf(position.y, 78.0, 500.0)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
+		if field.till_target():
+			print("土地已耕作")
+		else:
+			print("当前没有可耕作的目标地块")
 
 
 func _draw() -> void:
-	# A simple, original placeholder Euler sprite made from crisp rectangles.
 	draw_rect(Rect2(-11, 13, 22, 5), Color(0, 0, 0, 0.22))
 	draw_rect(Rect2(-7, -15, 14, 15), BODY)
 	draw_rect(Rect2(-9, -5, 18, 17), CLOTHES)
