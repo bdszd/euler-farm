@@ -8,6 +8,7 @@ const BOOTS := Color("#493b35")
 
 var facing := Vector2.DOWN
 @onready var field: Node2D = get_node("../Field")
+@onready var game_ui: Node = get_node("../GameUI")
 
 
 func _ready() -> void:
@@ -50,7 +51,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_E:
 			print(field.interact_target())
 		KEY_N:
-			print(field.advance_day())
+			game_ui.advance_day_manually()
 		KEY_1:
 			field.select_tool("hoe")
 		KEY_2:
