@@ -8,7 +8,7 @@ const BOOTS := Color("#493b35")
 
 var facing := Vector2.DOWN
 @onready var field: Node2D = get_node("../Field")
-@onready var game_ui: Node = get_node("../GameUI")
+@onready var game_ui: Variant = get_node("../GameUI")
 
 
 func _ready() -> void:
