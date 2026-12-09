@@ -50,12 +50,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	match key_event.physical_keycode:
 		KEY_E:
 			if global_position.distance_to(Vector2(270, 290)) < 76.0:
-				game_ui.show_message(field.advance_day())
+				game_ui.show_message(field.sleep_and_advance_day())
 				global_position = Vector2(458, 376)
 			else:
 				game_ui.show_message(field.interact_target())
-		KEY_N:
-			game_ui.advance_day_manually()
 		KEY_1:
 			field.select_tool("hoe")
 		KEY_2:
