@@ -209,29 +209,87 @@ func _tool_name() -> String:
 	return "未知"
 
 
+func _crop_stage(crop_id: String, growth_days: float, mature: bool) -> int:
+	if mature:
+		return 4
+
+	var total_days := WHEAT_GROWTH_DAYS if crop_id == "wheat" else TOMATO_GROWTH_DAYS
+	var progress := clampf(growth_days / total_days, 0.0, 1.0)
+
+	if progress < 0.18:
+		return 1 # 刚出土
+	if progress < 0.48:
+		return 2 # 幼苗
+	if progress < 0.82:
+		return 3 # 旺盛生长
+	return 4 # 接近成熟
+
+
 func _draw_crop(cell_position: Vector2, state: Dictionary) -> void:
 	var crop_id: String = state["crop_id"]
-	var growth_days: float = state["growth_days"]
-	var mature: bool = state["mature"]
-	var stage := 1 if growth_days < 10.0 else (2 if growth_days < 25.0 else 3)
+	var stage := _crop_stage(crop_id, state["growth_days"], state["mature"])
 
 	if crop_id == "wheat":
-		var height := 7.0 + stage * 3.0
-		draw_rect(Rect2(cell_position.x + 14, cell_position.y + 22.0 - height, 4, height), PLANT_GREEN)
-		draw_rect(Rect2(cell_position.x + 8, cell_position.y + 19.0 - height, 4, height - 2.0), PLANT_LIGHT)
-		draw_rect(Rect2(cell_position.x + 20, cell_position.y + 19.0 - height, 4, height - 2.0), PLANT_GREEN)
-		if mature:
-			draw_rect(Rect2(cell_position.x + 11, cell_position.y + 7, 3, 7), WHEAT_GOLD)
-			draw_rect(Rect2(cell_position.x + 17, cell_position.y + 5, 3, 8), WHEAT_GOLD)
-			draw_rect(Rect2(cell_position.x + 22, cell_position.y + 8, 3, 6), WHEAT_GOLD)
+		match stage:
+			1:
+				# 刚出土：一小簇嫩芽。
+				draw_rect(Rect2(cell_position.x + 15, cell_position.y + 19, 2, 5), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 12, cell_position.y + 17, 4, 2), PLANT_LIGHT)
+				draw_rect(Rect2(cell_position.x + 16, cell_position.y + 15, 4, 2), PLANT_GREEN)
+			2:
+				# 幼苗：几片短而分开的叶子。
+				draw_rect(Rect2(cell_position.x + 15, cell_position.y + 12, 3, 12), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 8, cell_position.y + 16, 8, 3), PLANT_LIGHT)
+				draw_rect(Rect2(cell_position.x + 17, cell_position.y + 13, 8, 3), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 10, cell_position.y + 10, 3, 5), PLANT_LIGHT)
+			3, 4:
+				# 拔节、抽穗：茎秆逐渐变高，成熟后麦穗转为金黄。
+				var stem_height := 17.0 if stage == 3 else 20.0
+				for offset in [-7.0, 0.0, 7.0]:
+					var stem_x := cell_position.x + 16.0 + offset
+					draw_rect(Rect2(stem_x, cell_position.y + 23.0 - stem_height, 2, stem_height), PLANT_GREEN)
+					draw_rect(Rect2(stem_x - 5.0, cell_position.y + 15.0, 5, 3), PLANT_LIGHT)
+					draw_rect(Rect2(stem_x + 2.0, cell_position.y + 11.0, 5, 3), PLANT_GREEN)
+				if stage == 3:
+					draw_rect(Rect2(cell_position.x + 9, cell_position.y + 5, 3, 7), PLANT_LIGHT)
+					draw_rect(Rect2(cell_position.x + 16, cell_position.y + 3, 3, 8), PLANT_LIGHT)
+					draw_rect(Rect2(cell_position.x + 23, cell_position.y + 6, 3, 7), PLANT_LIGHT)
+				else:
+					draw_rect(Rect2(cell_position.x + 9, cell_position.y + 5, 4, 8), WHEAT_GOLD)
+					draw_rect(Rect2(cell_position.x + 15, cell_position.y + 2, 4, 10), WHEAT_GOLD)
+					draw_rect(Rect2(cell_position.x + 22, cell_position.y + 5, 4, 8), WHEAT_GOLD)
+					draw_rect(Rect2(cell_position.x + 7, cell_position.y + 8, 3, 3), WHEAT_GOLD)
+					draw_rect(Rect2(cell_position.x + 19, cell_position.y + 7, 3, 3), WHEAT_GOLD)
 	else:
-		var plant_height := 8.0 + stage * 3.0
-		draw_rect(Rect2(cell_position.x + 14, cell_position.y + 23.0 - plant_height, 4, plant_height), PLANT_GREEN)
-		draw_rect(Rect2(cell_position.x + 8, cell_position.y + 15, 8, 4), PLANT_LIGHT)
-		draw_rect(Rect2(cell_position.x + 16, cell_position.y + 12, 8, 4), PLANT_GREEN)
-		if mature:
-			draw_rect(Rect2(cell_position.x + 8, cell_position.y + 18, 6, 6), TOMATO_RED)
-			draw_rect(Rect2(cell_position.x + 20, cell_position.y + 17, 6, 6), TOMATO_RED)
+		match stage:
+			1:
+				# 番茄幼芽：短茎和两片子叶。
+				draw_rect(Rect2(cell_position.x + 15, cell_position.y + 17, 3, 7), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 9, cell_position.y + 15, 7, 3), PLANT_LIGHT)
+				draw_rect(Rect2(cell_position.x + 18, cell_position.y + 14, 7, 3), PLANT_GREEN)
+			2:
+				# 植株扩展：叶片向四周生长。
+				draw_rect(Rect2(cell_position.x + 15, cell_position.y + 9, 3, 15), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 6, cell_position.y + 13, 10, 4), PLANT_LIGHT)
+				draw_rect(Rect2(cell_position.x + 18, cell_position.y + 10, 9, 4), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 9, cell_position.y + 7, 5, 4), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 18, cell_position.y + 17, 8, 4), PLANT_LIGHT)
+			3, 4:
+				# 开花、结果：成熟阶段出现红色番茄。
+				draw_rect(Rect2(cell_position.x + 15, cell_position.y + 7, 3, 17), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 5, cell_position.y + 12, 12, 4), PLANT_LIGHT)
+				draw_rect(Rect2(cell_position.x + 17, cell_position.y + 9, 11, 4), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 8, cell_position.y + 5, 7, 4), PLANT_GREEN)
+				draw_rect(Rect2(cell_position.x + 18, cell_position.y + 17, 9, 4), PLANT_LIGHT)
+				if stage == 3:
+					# 花朵用黄色中心和浅色花瓣表示。
+					draw_rect(Rect2(cell_position.x + 8, cell_position.y + 8, 3, 3), Color("#e8d17b"))
+					draw_rect(Rect2(cell_position.x + 21, cell_position.y + 5, 3, 3), Color("#e8d17b"))
+				else:
+					draw_rect(Rect2(cell_position.x + 7, cell_position.y + 8, 6, 6), TOMATO_RED)
+					draw_rect(Rect2(cell_position.x + 20, cell_position.y + 13, 6, 6), TOMATO_RED)
+					draw_rect(Rect2(cell_position.x + 8, cell_position.y + 7, 3, 2), PLANT_GREEN)
+					draw_rect(Rect2(cell_position.x + 21, cell_position.y + 12, 3, 2), PLANT_GREEN)
 
 
 func _draw() -> void:
