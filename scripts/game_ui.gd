@@ -1,13 +1,15 @@
 extends CanvasLayer
 
-const DAY_LENGTH_SECONDS := 1200.0
 const SEASON_NAMES := ["春季", "夏季", "秋季", "冬季"]
 const TOOL_DEFINITIONS := [
 	{"id": "hoe", "label": "锄头", "key": "1"},
 	{"id": "wheat_seeds", "label": "小麦种子", "key": "2"},
 	{"id": "tomato_seeds", "label": "番茄种子", "key": "3"},
 	{"id": "watering_can", "label": "水壶", "key": "4"},
-	{"id": "harvest", "label": "收获", "key": "5"}
+	{"id": "harvest", "label": "收获", "key": "5"},
+	{"id": "scythe", "label": "镰刀", "key": "6"},
+	{"id": "pickaxe", "label": "石镐", "key": "7"},
+	{"id": "axe", "label": "斧头", "key": "8"}
 ]
 
 const COLOR_PANEL := "#263b32"
@@ -20,14 +22,10 @@ const COLOR_SELECTED_DARK := "#765735"
 
 @onready var field: Variant = get_node("../Field")
 
-var day_elapsed_seconds := 0.0
-var time_speed := 1.0
 var date_label: Label
-var clock_label: Label
 var harvest_label: Label
 var seed_label: Label
 var message_label: Label
-var speed_buttons: Dictionary = {}
 var tool_buttons: Dictionary = {}
 
 
@@ -36,23 +34,12 @@ func _ready() -> void:
 	_refresh_interface()
 
 
-func _process(delta: float) -> void:
-	if time_speed > 0.0:
-		day_elapsed_seconds += delta * time_speed
-		while day_elapsed_seconds >= DAY_LENGTH_SECONDS:
-			day_elapsed_seconds -= DAY_LENGTH_SECONDS
-			message_label.text = field.advance_day()
-			_refresh_date()
-
-	clock_label.text = _clock_text()
+func _process(_delta: float) -> void:
 	_refresh_inventory()
 	_update_tool_buttons()
 
-
 func advance_day_manually() -> void:
-	day_elapsed_seconds = 0.0
-	message_label.text = field.advance_day()
-	_refresh_interface()
+	message_label.text = "请回到屋门口按 E 睡觉，结束今天。"
 
 
 func show_message(message: String) -> void:
@@ -86,15 +73,6 @@ func _build_top_bar() -> void:
 	date_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	main_row.add_child(date_label)
 
-	clock_label = _new_label(17, "#f1d28c")
-	clock_label.custom_minimum_size.x = 82
-	clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	main_row.add_child(clock_label)
-
-	var separator := _new_label(14, COLOR_MUTED)
-	separator.text = "│"
-	main_row.add_child(separator)
-
 	harvest_label = _new_label(12, COLOR_TEXT)
 	harvest_label.custom_minimum_size.x = 132
 	main_row.add_child(harvest_label)
@@ -105,7 +83,7 @@ func _build_top_bar() -> void:
 
 	message_label = _new_label(11, COLOR_MUTED)
 	layout.add_child(message_label)
-	message_label.text = "WASD 移动   ·   面向地块按 E 操作   ·   N 手动推进一天（测试）"
+	message_label.text = "WASD 移动   ·   E 交互 / 回家睡觉   ·   1—8 切换工具"
 
 
 func _build_bottom_bar() -> void:
@@ -150,47 +128,9 @@ func _build_bottom_bar() -> void:
 		row.add_child(button)
 		tool_buttons[tool_id] = button
 
-	var spacer := Control.new()
-	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(spacer)
-
-	var time_title := _new_label(11, COLOR_MUTED)
-	time_title.text = "时间"
-	time_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	row.add_child(time_title)
-
-	for speed_value in [1.0, 2.0, 4.0]:
-		var speed: float = speed_value
-		var button := Button.new()
-		button.text = "%d×" % int(speed)
-		button.custom_minimum_size = Vector2(48, 42)
-		button.toggle_mode = true
-		button.focus_mode = Control.FOCUS_NONE
-		button.add_theme_font_size_override("font_size", 13)
-		_style_speed_button(button)
-		button.pressed.connect(_set_time_speed.bind(speed))
-		row.add_child(button)
-		speed_buttons[speed] = button
-
-	var pause_button := Button.new()
-	pause_button.text = "Ⅱ"
-	pause_button.tooltip_text = "暂停 / 继续"
-	pause_button.custom_minimum_size = Vector2(44, 42)
-	pause_button.toggle_mode = true
-	pause_button.focus_mode = Control.FOCUS_NONE
-	pause_button.add_theme_font_size_override("font_size", 16)
-	_style_speed_button(pause_button)
-	pause_button.pressed.connect(_toggle_pause)
-	row.add_child(pause_button)
-	speed_buttons[0.0] = pause_button
 
 
-func _style_speed_button(button: Button) -> void:
-	button.add_theme_color_override("font_color", COLOR_TEXT)
-	button.add_theme_stylebox_override("normal", _button_style(COLOR_PANEL_LIGHT, "#596b52"))
-	button.add_theme_stylebox_override("hover", _button_style("#49634c", COLOR_BORDER))
-	button.add_theme_stylebox_override("pressed", _button_style(COLOR_SELECTED_DARK, COLOR_SELECTED))
-	button.add_theme_stylebox_override("focus", _button_style(COLOR_PANEL_LIGHT, COLOR_BORDER))
+
 
 
 func _on_tool_selected(tool_id: String) -> void:
@@ -198,22 +138,6 @@ func _on_tool_selected(tool_id: String) -> void:
 	_refresh_interface()
 
 
-func _set_time_speed(speed: float) -> void:
-	time_speed = speed
-	_update_speed_buttons()
-
-
-func _toggle_pause() -> void:
-	if time_speed == 0.0:
-		_set_time_speed(1.0)
-	else:
-		_set_time_speed(0.0)
-
-
-func _update_speed_buttons() -> void:
-	for speed in speed_buttons:
-		var button: Button = speed_buttons[speed]
-		button.set_pressed_no_signal(is_equal_approx(float(speed), time_speed))
 
 
 func _update_tool_buttons() -> void:
@@ -254,13 +178,6 @@ func _refresh_inventory() -> void:
 		field.inventory["wheat_seeds"],
 		field.inventory["tomato_seeds"]
 	]
-
-
-func _clock_text() -> String:
-	var game_minutes := int((day_elapsed_seconds / DAY_LENGTH_SECONDS) * 18.0 * 60.0)
-	var hour := 6 + int(game_minutes / 60)
-	var minute := game_minutes % 60
-	return "%02d:%02d" % [hour, minute]
 
 
 func _new_label(font_size: int, color_hex: String) -> Label:
