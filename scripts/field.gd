@@ -24,7 +24,7 @@ var target_cell := Vector2i(-1, -1)
 var target_resource := -1
 var selected_tool := "hoe"
 var stamina := 100
-const MAX_STAMINA := 100
+var max_stamina := 100
 var resources := [
 	{"kind": "weed", "position": Vector2(400, 330), "active": true},
 	{"kind": "stone", "position": Vector2(390, 430), "active": true},
@@ -181,7 +181,7 @@ func interact_target() -> String:
 
 func sleep_and_advance_day() -> String:
 	var result := advance_day()
-	stamina = MAX_STAMINA
+	stamina = max_stamina
 	return result + " 体力恢复至满值。"
 
 
