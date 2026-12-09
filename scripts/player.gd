@@ -49,7 +49,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	match key_event.physical_keycode:
 		KEY_E:
-			print(field.interact_target())
+			game_ui.show_message(field.interact_target())
 		KEY_N:
 			game_ui.advance_day_manually()
 		KEY_1:
