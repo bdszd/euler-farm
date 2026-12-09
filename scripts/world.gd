@@ -76,8 +76,6 @@ func _draw() -> void:
 	draw_rect(Rect2(620, 300, 7, 35), WOOD_DARK)
 	draw_rect(Rect2(604, 292, 40, 20), WOOD)
 	draw_string(ThemeDB.fallback_font, Vector2(608, 306), "FARM", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, CREAM)
-	draw_string(ThemeDB.fallback_font, Vector2(28, 34), "EULER FARM", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, CREAM)
-	draw_string(ThemeDB.fallback_font, Vector2(28, 54), "WASD / Arrow keys  Move   E  Interact", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, CREAM)
 
 
 func _draw_house() -> void:
