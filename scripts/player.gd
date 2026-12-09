@@ -39,11 +39,28 @@ func _physics_process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_E:
-		if field.till_target():
-			print("土地已耕作")
-		else:
-			print("当前没有可耕作的目标地块")
+	if not event is InputEventKey:
+		return
+
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+
+	match key_event.physical_keycode:
+		KEY_E:
+			print(field.interact_target())
+		KEY_N:
+			print(field.advance_day())
+		KEY_1:
+			field.select_tool("hoe")
+		KEY_2:
+			field.select_tool("wheat_seeds")
+		KEY_3:
+			field.select_tool("tomato_seeds")
+		KEY_4:
+			field.select_tool("watering_can")
+		KEY_5:
+			field.select_tool("harvest")
 
 
 func _draw() -> void:
