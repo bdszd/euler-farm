@@ -220,9 +220,7 @@ func _crop_stage(crop_id: String, growth_days: float, mature: bool) -> int:
 		return 1 # 刚出土
 	if progress < 0.48:
 		return 2 # 幼苗
-	if progress < 0.82:
-		return 3 # 旺盛生长
-	return 4 # 接近成熟
+	return 3 # 生长、开花阶段；只有真正成熟后才显示收获状态
 
 
 func _draw_crop(cell_position: Vector2, state: Dictionary) -> void:
