@@ -320,36 +320,4 @@ func _draw() -> void:
 			if cell == target_cell:
 				draw_rect(rect.grow(-1.0), HIGHLIGHT, false, 2.0)
 
-	draw_string(
-		ThemeDB.fallback_font,
-		Vector2(28, 84),
-		"%s  Year %d  Day %d" % [SEASONS[season_index], year, day],
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		13,
-		Color("#f4edda")
-	)
-	draw_string(
-		ThemeDB.fallback_font,
-		Vector2(28, 104),
-		"Tool: %s  |  Wheat seeds: %d  Tomato seeds: %d  Wheat: %d  Tomato: %d" % [
-			_tool_name(),
-			inventory["wheat_seeds"],
-			inventory["tomato_seeds"],
-			inventory["wheat"],
-			inventory["tomato"]
-		],
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		11,
-		Color("#f4edda")
-	)
-	draw_string(
-		ThemeDB.fallback_font,
-		FIELD_ORIGIN + Vector2(0, ROWS * TILE_SIZE + 24),
-		"1 Hoe  2 Wheat  3 Tomato  4 Water  5 Harvest  |  E Use  N Next day",
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		10,
-		Color("#f4edda")
-	)
+
