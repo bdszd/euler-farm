@@ -12,3 +12,6 @@ Thumbs.db
 *.log
 *.tmp
 *.bak
+
+# Godot generated editor/import cache
+.godot/
