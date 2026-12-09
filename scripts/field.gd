@@ -96,7 +96,7 @@ func _draw() -> void:
 	draw_string(
 		ThemeDB.fallback_font,
 		FIELD_ORIGIN + Vector2(0, ROWS * TILE_SIZE + 24),
-		"靠近土地，面向地块按 E 耕作",
+		"Face a tile and press E to till",
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
 		12,
